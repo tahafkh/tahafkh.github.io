@@ -1,7 +1,3 @@
-"behrad":
-  - firstname: ["Arman", "A."]
-    url: https://scholar.google.com/citations?user=Ig3BHKEAAAAJ
-
 "ostrow":
   - firstname: ["Mitchell", "M."]
     url: https://mitchellostrow.github.io/
@@ -17,10 +13,6 @@
 "safavi":
   - firstname: ["Shervin", "S."]
     url: https://shervinsafavi.github.io/
-
-"ghalambor":
-  - firstname: ["Alireza", "A."]
-    url: https://scholar.google.com/citations?user=0xXbiLAAAAAJ
 
 "zeraati":
   - firstname: ["Roxana", "R."]

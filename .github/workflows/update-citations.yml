@@ -63,7 +63,7 @@ jobs:
             echo "❌ Citation update script failed with exit code $status (started at $start_time, ended at $end_time)."
             echo "❌ Citation update script failed with exit code $status." >> $GITHUB_STEP_SUMMARY
           fi
-          set -e
+          exit $status # a failed fetch must fail the job, not pass silently
 
       - name: Save new citations.yml hash
         id: after
