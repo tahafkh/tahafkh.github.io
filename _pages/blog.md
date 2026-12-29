@@ -189,6 +189,12 @@ pagination:
 
   </ul>
 
+{% assign postlist_size = postlist | size %}
+{% if postlist_size == 0 %}
+
+  <p>Notes will be added here.</p>
+{% endif %}
+
 {% if page.pagination.enabled %}
 {% include pagination.liquid %}
 {% endif %}

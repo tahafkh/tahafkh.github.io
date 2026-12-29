@@ -9,11 +9,11 @@ last_name: Fakharian
 contact_note: >
   Email is by far the fastest way to reach me.
 description: > # the ">" symbol means to ignore newlines until "footer_text:"
-  Ph.D. student at OIST working on NeuroAI: how brains and machines learn world models from sensory data, and what makes those models generalize.
+  Ph.D. student at OIST working on serial computation in learning systems: how a model can learn and carry out step-by-step computation efficiently.
 footer_text: >
   Powered by <a href="https://jekyllrb.com/" target="_blank">Jekyll</a> with the <a href="https://github.com/alshedivat/al-folio">al-folio</a> theme.
   Hosted by <a href="https://pages.github.com/" target="_blank">GitHub Pages</a>.
-keywords: NeuroAI, computational neuroscience, world models, continual learning, dynamical systems, neural manifolds, recurrent neural networks, reinforcement learning, OIST
+keywords: NeuroAI, computational neuroscience, serial computation, continual learning, dynamical systems, recurrent neural networks, reinforcement learning, OIST
 lang: en # the language of your site (for example: en, fr, cn, ru, etc.)
 icon: favicon.svg # the emoji used as the favicon (alternatively, provide image name in /assets/img/)
 apple_touch_icon: /assets/apple-touch-icon.png # image name in /assets/img/ (or a rooted path / absolute URL) used for iOS home-screen bookmarks; needs a real 180x180 PNG, since Safari ignores the emoji favicon above. Left empty, iOS falls back to a screenshot of the page.
@@ -136,7 +136,7 @@ bing_site_verification: # out your bing-site-verification ID (Bing Webmaster)
 # -----------------------------------------------------------------------------
 
 blog_name: notes # blog_name will be displayed in your blog page
-blog_description: half-formed thoughts on learning, representation and dynamics
+blog_description: # optional tagline shown under the blog name; empty until there are notes
 permalink: /blog/:year/:title/
 lsi: false # produce an index for related posts
 
@@ -334,7 +334,7 @@ jekyll-archives:
   books:
     enabled: [year, tags, categories] # enables year, tag and category archives (remove if you need to disable one of them).
 
-display_tags: ["world-models", "neuroai"] # these tags will be displayed on the front page of your blog
+display_tags: [] # these tags will be displayed on the front page of your blog
 display_categories: [] # these categories will be displayed on the front page of your blog
 
 # -----------------------------------------------------------------------------

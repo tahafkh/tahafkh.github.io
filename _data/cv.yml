@@ -18,7 +18,7 @@ cv:
       username: TheSTraveller
     - network: Google Scholar
       username: 66E4yUIAAAAJ
-  summary: Ph.D. student at OIST working at the intersection of computational neuroscience and machine learning, on how learning systems build world models from sensory data and what makes those models generalize.
+  summary: Ph.D. student at OIST working on serial computation in learning systems. I study how a model can learn and carry out step-by-step computation efficiently, with ideas from biological computation at the level of algorithms.
   image: ""
   address:
     street: 1919-1 Tancha
