@@ -10,16 +10,48 @@ Built on the [al-folio](https://github.com/alshedivat/al-folio) v1.x starter, wh
 
 | What you want to change              | File                                                            |
 | ------------------------------------ | --------------------------------------------------------------- |
-| Bio, photo, homepage text            | `_pages/about.md`, `assets/img/prof_pic.jpg`                    |
+| Things on the shelves                | `_things/<string>/<shelf>/<name>.md`, see below                 |
+| Words on the setar, and the shelves  | `_data/strings.yml`                                             |
+| Home page intro, photo               | `_pages/home.html`, `assets/img/taha.jpg`                       |
 | Papers                               | `_bibliography/papers.bib`                                      |
-| News items on the homepage           | `_news/*.md` (one file each, `inline: true` for one-liners)     |
+| News                                 | `_news/*.md` (one file each, `inline: true` for one-liners)     |
 | Notes / blog posts                   | `_posts/YYYY-MM-DD-slug.md`                                     |
 | CV                                   | **Overleaf** (`cv.tex`) — never `_data/cv.yml`, it is generated |
-| Bands page                           | `_data/bands.yml`                                               |
-| Games page                           | `_data/games.yml`                                               |
 | Repos shown on `/repositories/`      | `_data/repositories.yml`                                        |
 | Social links and Scholar ID          | `_data/socials.yml`                                             |
 | Site title, favicon, feature toggles | `_config.yml`                                                   |
+
+## Adding something
+
+One thing is one small file, and its folder is its shelf. Say you record a song from Ocarina of Time on the ocarina. Put the recording in `assets/audio/`, then create `_things/sound/playing/song-of-storms.md`:
+
+```yaml
+---
+title: Song of Storms
+by: on the ocarina
+src: /assets/audio/song-of-storms.m4a
+added: 2027-02-01
+---
+One or two sentences, if there is something to say.
+```
+
+That is all. It stands on the Playing shelf as a tape, it opens at `/sound/#song-of-storms`, and search finds it. Because it has an `added` date, it also shows up in the news. Only `title` is required:
+
+| Field             | What it does                                                                    |
+| ----------------- | ------------------------------------------------------------------------------- |
+| `by`, `year`      | Who and when. `when` replaces the year in the text ("about 1010")               |
+| `fa`              | The Persian name                                                                |
+| `size`            | Pages of a book, minutes of a film. It sets how big the thing is on the shelf   |
+| `volumes`         | For a book in several volumes                                                   |
+| `group`           | Puts things of one kind next to each other, under a small heading               |
+| `order`           | Position: 1, 2, 3. Without any, things stand by year                            |
+| `added`           | A date. The thing is then announced in the news                                 |
+| `links`           | `- [Name, "https://..."]`, one per line                                         |
+| `verse`           | Two half-lines of a Persian poem                                                |
+| `src`             | A recording, played on the page                                                 |
+| `live`, `caption` | A moving piece from `assets/js/shelves.js` beside the text, and a line below it |
+
+A new shelf is one more line in `_data/strings.yml` plus a folder of the same name.
 
 ## Two things that will silently break the site
 
@@ -42,6 +74,16 @@ then review and commit.
 **This runs locally rather than in CI, deliberately.** An Overleaf Git token authenticates as _you_ and grants read and write to **every project on your account**, not just this one. This repository is public. GitHub Actions secrets are encrypted and are never handed to pull requests from forks, so storing it would probably be fine — but "probably fine" is the wrong standard for a credential with that blast radius, to save one command on a document that changes a few times a year. Running it locally reuses the Overleaf credentials your git client already has, and no token ever leaves your machine.
 
 The parser is deliberately strict: an unrecognised macro shape stops the run with an error rather than silently writing a half-parsed CV.
+
+## Versions
+
+Each big redesign has a tag: `site-v1` is the al-folio look, `site-v2` is the setar and the shelves. To go back to one, without losing anything that came after:
+
+```bash
+git restore --source=site-v1 --staged --worktree .
+git commit -m "Go back to site-v1"
+git push
+```
 
 ## Automation
 

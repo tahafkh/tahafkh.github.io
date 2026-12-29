@@ -1,8 +1,8 @@
 ---
 layout: default
 permalink: /blog/
-title: notes
-nav: true
+title: Notes
+nav: false
 nav_order: 2
 pagination:
   enabled: true

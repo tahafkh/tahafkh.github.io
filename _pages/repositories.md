@@ -1,11 +1,13 @@
 ---
 layout: page
 permalink: /repositories/
-title: repositories
+title: Code
 description: Code I've written or contributed to.
-nav: true
+nav: false
 nav_order: 4
 ---
+
+<span class="on-work"></span>
 
 {% if site.data.repositories.github_users %}
 

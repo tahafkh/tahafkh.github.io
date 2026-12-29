@@ -1,0 +1,37 @@
+# The four strings of the home page, and the shelves that sit on them.
+# Only general words live here. The things themselves are files in _things/,
+# one each: _things/<string>/<shelf>/<name>.md. See "Adding something" in README.md.
+#
+#   id     folder name under _things/, and the link: /story/#films
+#   label  the word on the string
+#   cents  where it sits on the neck, and the note it plays: the interval above
+#          the open string. 1200 is one octave. Keep words about 250 apart.
+#   shape  what a thing looks like on the shelf: book, reel, tape, cartridge,
+#          or page (no shelf, the things are simply laid out)
+#   text   (optional) one line under the shelf's name
+#   url    (instead of shape) the word leads to a page of its own
+
+- id: work
+  shelves:
+    - { id: research, label: Research, cents: 90, shape: page }
+    - { id: by-hand, label: By hand, cents: 340, shape: page, text: "From my years in Tehran, before a model could write it for me." }
+    - { id: publications, label: Publications, cents: 590, url: /publications/, text: "Every paper, with abstracts and code." }
+    - { id: code, label: Code, cents: 995, url: /repositories/, text: "What I keep on GitHub." }
+    - { id: cv, label: CV, cents: 1290, url: /cv/, text: "Education, talks, awards, teaching." }
+
+- id: sound
+  shelves:
+    - { id: playing, label: Playing, cents: 205, shape: tape, text: "Recorded by me." }
+    - { id: listening, label: Listening, cents: 790, shape: tape }
+
+- id: story
+  shelves:
+    - { id: films, label: Films, cents: 135, shape: reel, text: "The longer the film, the bigger the reel." }
+    - { id: books, label: Books, cents: 700, shape: book, text: "As thick as they are long, roughly." }
+    - { id: elsewhere, label: Elsewhere, cents: 1200, shape: page, text: "Good places made by other people." }
+
+- id: play
+  shelves:
+    - { id: games, label: Games, cents: 90, shape: cartridge }
+    - { id: football, label: Football, cents: 590, shape: page }
+    - { id: japanese, label: Japanese, cents: 1200, shape: page }

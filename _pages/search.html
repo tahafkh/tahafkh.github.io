@@ -1,0 +1,37 @@
+---
+layout: page
+title: Search
+permalink: /search/
+nav: true
+nav_order: 5
+---
+
+<link rel="stylesheet" href="{{ '/assets/css/shelves.css' | relative_url }}" />
+<script src="{{ '/assets/js/search.js' | relative_url }}" defer></script>
+<input class="find" type="search" aria-label="Search everything on this site" placeholder="A film, a paper, a place" autocomplete="off" hidden />
+<p class="count" role="status"></p>
+<ul class="found">
+  {% for string in site.data.strings %} {% for shelf in string.shelves %} {% capture folder %}_things/{{ string.id }}/{{ shelf.id }}/{% endcapture %}
+  {% capture place %}{{ string.id | capitalize }}, {{ shelf.label }}{% endcapture %} {% if shelf.url %}
+  <li><a href="{{ shelf.url | relative_url }}">{{ shelf.label }}</a> <span>{{ shelf.text }}</span></li>
+  {% endif %} {% assign things = site.things | where_exp: 'x', 'x.relative_path contains folder' %} {% for thing in things %}
+  <li data-more="{{ thing.content | append: ' ' | append: thing.group | append: ' ' | append: thing.year | strip_html | strip_newlines | escape }}">
+    <a href="{{ thing.url | relative_url }}">{{ thing.title }}</a> {% if thing.fa %}<b lang="fa" dir="rtl">{{ thing.fa }}</b>{% endif %}
+    <span>{% if thing.by %}{{ thing.by }}. {% endif %}{{ place }}</span>
+  </li>
+  {% endfor %} {% endfor %} {% endfor %} {% for paper in site.data.cv.cv.sections.Publications %}
+  <li data-more="{{ paper.authors | join: ' ' | escape }}">
+    <a href="{{ '/publications/' | relative_url }}">{{ paper.title | default: paper.name | markdownify | strip_html | strip }}</a>
+    <span>Publications</span>
+  </li>
+  {% endfor %} {% for post in site.posts %}
+  <li data-more="{{ post.content | strip_html | strip_newlines | escape }}">
+    <a href="{{ post.url | relative_url }}">{{ post.title }}</a> <span>Notes, {{ post.date | date: '%b %Y' }}</span>
+  </li>
+  {% endfor %} {% assign news = site.news | reverse %} {% for item in news %}
+  <li data-more="{{ item.content | markdownify | strip_html | strip | escape }}">
+    <a href="{{ '/news/' | relative_url }}">{{ item.content | markdownify | strip_html | strip | truncatewords: 14 }}</a>
+    <span>News, {{ item.date | date: '%b %Y' }}</span>
+  </li>
+  {% endfor %}
+</ul>

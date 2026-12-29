@@ -3,7 +3,7 @@ layout: page
 permalink: /bands/
 title: bands
 description: Bands I keep coming back to.
-nav: true
+nav: false
 nav_order: 5
 ---
 

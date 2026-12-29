@@ -1,0 +1,14 @@
+{%- comment -%} News, and every thing that has an "added" date, newest first. Use with a limit: include_relative _latest.html limit=3 {%- endcomment
+-%} {%- capture rows -%} {%- for item in site.news -%}{{ item.date | date: '%Y-%m-%d' }}|{{ item.content | markdownify | remove: '
+<p>' | remove: '</p>
+' | strip | emojify }}~~{%- endfor -%} {%- for thing in site.things -%}{%- if thing.added -%}{{ thing.added | date: '%Y-%m-%d' }}|New on the shelf:
+<a href="{{ thing.url | relative_url }}">{{ thing.title }}</a>{% if thing.by %}, {{ thing.by }}{% endif %}~~{%- endif -%}{%- endfor -%} {%- endcapture
+-%} {%- assign rows = rows | strip | split: '~~' | sort | reverse -%}
+<dl class="latest">
+  {% for row in rows limit: include.limit %} {%- assign day = row | slice: 0, 10 -%} {%- assign start = day | append: '|' -%}
+  <div>
+    <dt>{{ day | date: '%b %Y' }}</dt>
+    <dd>{{ row | remove_first: start }}</dd>
+  </div>
+  {% endfor %}
+</dl>

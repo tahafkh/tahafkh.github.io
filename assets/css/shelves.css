@@ -1,0 +1,533 @@
+/* The shelves: what stands on them, and what you see when you take something down. */
+
+html body:has(.shelf) > .container[role="main"] {
+  max-width: 87.5rem;
+  padding-right: var(--edge);
+}
+.shelf {
+  margin: 0 0 4.5rem;
+  scroll-margin-top: 1.5rem;
+}
+html body .shelf h2 {
+  margin: 0;
+  font: 400 2.1rem/1.15 var(--display);
+}
+.shelf .about {
+  margin: 0.1rem 0 0;
+  color: var(--quiet);
+}
+.rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2.5rem;
+  margin-top: 1rem;
+}
+.group {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+html body .shelf .group h3 {
+  margin: 0.8rem 0 0;
+  font: 400 1.05rem/1.4 var(--text);
+  color: var(--quiet);
+}
+/* However many rows the things wrap into, every row gets its board. */
+.row {
+  --high: 15.6rem; /* room above the board */
+  --below: 0rem; /* room for a name under it */
+  --board: 0.55rem;
+  --step: calc(var(--high) + var(--board) + var(--below));
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: repeating-linear-gradient(
+    transparent 0 var(--high),
+    #8a4a20 var(--high) calc(var(--high) + var(--board)),
+    transparent calc(var(--high) + var(--board)) var(--step)
+  );
+}
+.row li {
+  display: flex;
+  height: var(--step);
+  margin: 0;
+}
+.row a {
+  position: relative;
+  display: block;
+  color: var(--ink);
+  text-decoration: none;
+}
+.art {
+  position: absolute;
+  bottom: calc(var(--below) + var(--board));
+  transition: transform 0.25s ease-out;
+}
+.row a:hover .art,
+.row a[aria-current] .art {
+  transform: translateY(-0.6rem);
+}
+.name {
+  font: 400 1.1rem/1.15 var(--display);
+}
+.row .by {
+  font-size: 0.86rem;
+  line-height: 1.3;
+}
+.row li:nth-child(4n + 1) {
+  --cloth: #0e7c8a;
+}
+.row li:nth-child(4n + 2) {
+  --cloth: #1f3f73;
+}
+.row li:nth-child(4n + 3) {
+  --cloth: #b9751a;
+}
+.row li:nth-child(4n) {
+  --cloth: #a94c27;
+}
+/* The next group starts on another colour. */
+.group:nth-child(2n) li:nth-child(4n + 1) {
+  --cloth: #a94c27;
+}
+.group:nth-child(2n) li:nth-child(4n) {
+  --cloth: #0e7c8a;
+}
+.group:nth-child(3n) li:nth-child(4n + 1) {
+  --cloth: #b9751a;
+}
+.group:nth-child(3n) li:nth-child(4n + 3) {
+  --cloth: #0e7c8a;
+}
+
+/* Books: as thick as they are long */
+.book {
+  width: max(2.5rem, calc(var(--size) * 0.0072rem));
+  height: calc(var(--high));
+}
+.book .art {
+  bottom: 0;
+  left: 0;
+  right: 1px;
+  height: 13.6rem;
+  border-radius: 0.2rem 0.2rem 0 0;
+  background:
+    linear-gradient(#ffdf9e, #ffdf9e) 0 0.8rem / 100% 2px no-repeat,
+    linear-gradient(#ffdf9e, #ffdf9e) 0 calc(100% - 0.8rem) / 100% 2px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 calc(100% / var(--volumes) - 2px), var(--ground) 0 calc(100% / var(--volumes))),
+    var(--cloth);
+}
+.row li:nth-child(3n + 2) .book .art {
+  height: 14.5rem;
+}
+.row li:nth-child(5n + 4) .book .art {
+  height: 13rem;
+}
+.book .name,
+.book .by {
+  position: absolute;
+  color: #ffffff;
+  transition: transform 0.25s ease-out;
+}
+.book .name {
+  bottom: 1.4rem;
+  left: calc(50% / var(--volumes)); /* on the first volume, if there are several */
+  font-size: 1.02rem;
+  writing-mode: vertical-rl;
+  transform: translateX(-50%) rotate(180deg);
+  white-space: nowrap;
+}
+.book .by {
+  display: none;
+}
+.book:hover .name,
+.book[aria-current] .name {
+  transform: translate(-50%, -0.6rem) rotate(180deg);
+}
+
+/* Reels: the same film wound up, so the area grows with the running time */
+.reels {
+  --high: 13rem;
+  --below: 4.4rem;
+}
+.reel {
+  --wide: calc(sqrt(var(--size)) * 1rem);
+  width: max(calc(var(--wide) + 1.6rem), 11rem);
+}
+.reel .art {
+  left: 0;
+  width: var(--wide);
+  height: var(--wide);
+  border-radius: 50%;
+  background:
+    url("../img/reel.svg") center / 100% 100% no-repeat,
+    var(--cloth);
+  transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.reel:hover .art,
+.reel[aria-current] .art {
+  transform: rotate(72deg);
+}
+.reel .name,
+.reel .by,
+.cartridge .by {
+  position: absolute;
+  top: calc(var(--high) + var(--board) + 0.5rem);
+  left: 0;
+  right: 1rem;
+}
+.reel .name {
+  display: flex;
+  flex-direction: column;
+}
+.reel .by {
+  display: none;
+}
+
+/* Tapes */
+.tapes {
+  --high: 9.6rem;
+}
+.tape {
+  width: 13.4rem;
+  height: var(--high);
+}
+.tape .art {
+  bottom: 0;
+  left: 0;
+  width: 12.4rem;
+  height: 7.8rem;
+  border-radius: 0.55rem;
+  background:
+    linear-gradient(#fff6df, #fff6df) center 0.65rem / calc(100% - 1.4rem) 5.5rem no-repeat,
+    var(--cloth);
+}
+.tape .art::before {
+  content: "";
+  position: absolute;
+  left: 3rem;
+  right: 3rem;
+  top: 3.5rem;
+  height: 2rem;
+  border-radius: 1rem;
+  background: var(--cloth);
+}
+.tape .art::after {
+  content: "";
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  bottom: 0;
+  height: 1rem;
+  background: rgb(0 0 0 / 25%);
+  clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%);
+}
+.tape::before,
+.tape::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  bottom: 2.5rem;
+  left: 3.35rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: url("../img/hub.svg") center / 100% no-repeat;
+  transition: translate 0.25s ease-out;
+}
+.tape::after {
+  left: 7.45rem;
+}
+.tape .name,
+.tape .by {
+  position: absolute;
+  z-index: 1;
+  left: 1.1rem;
+  right: 2.1rem;
+  bottom: 5.55rem;
+  overflow: hidden;
+  color: #14284b;
+  white-space: nowrap;
+  transition: translate 0.25s ease-out;
+}
+.tape .by {
+  bottom: 4.42rem;
+  font-size: 0.8rem;
+}
+.tape:is(:hover, [aria-current])::before,
+.tape:is(:hover, [aria-current])::after,
+.tape:is(:hover, [aria-current]) :is(.name, .by) {
+  translate: 0 -0.6rem;
+}
+.tape.playing::before,
+.tape.playing::after {
+  animation: wind 2.4s linear infinite;
+}
+@keyframes wind {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+/* Cartridges */
+.cartridges {
+  --high: 11rem;
+  --below: 2.2rem;
+}
+.cartridge {
+  width: 10.4rem;
+  height: var(--high);
+}
+.cartridge .art {
+  bottom: 0;
+  left: 0;
+  width: 9.4rem;
+  height: 9.2rem;
+  border-radius: 1.6rem 1.6rem 0.3rem 0.3rem;
+  background:
+    linear-gradient(var(--cloth), var(--cloth)) center 1.5rem / 7rem 5.4rem no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 0.35rem, rgb(20 40 75 / 18%) 0 0.5rem) center calc(100% - 0.5rem) / 7rem 0.9rem no-repeat,
+    #b9c3d3;
+}
+.cartridge .name {
+  position: absolute;
+  left: 1.2rem;
+  bottom: 2.3rem;
+  display: flex;
+  align-items: center;
+  width: 7rem;
+  height: 5.4rem;
+  padding: 0 0.6rem;
+  color: #ffffff;
+  transition: translate 0.25s ease-out;
+}
+.cartridge:is(:hover, [aria-current]) .name {
+  translate: 0 -0.6rem;
+}
+.cartridge .by {
+  color: var(--quiet);
+}
+
+/* ---------- a thing, taken off its shelf ---------- */
+
+.thing {
+  display: grid;
+  grid-template-columns: minmax(0, 35rem) minmax(0, 1fr);
+  gap: 1.8rem clamp(2rem, 7vw, 6.5rem);
+  align-items: start;
+  scroll-margin: 1rem;
+}
+.thing + .thing {
+  margin-top: 4rem;
+}
+.js .thing:not(.laid) {
+  display: none;
+  margin-top: 1.8rem;
+}
+.js .thing.open {
+  display: grid;
+  animation: arrive 0.35s ease-out;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+.words p {
+  margin: 0 0 0.85em;
+}
+html body .shelf .words h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1.1rem;
+  margin: 0 0 0.3em;
+  font: 400 clamp(2.4rem, 5vw, 3.2rem) / 1.1 var(--display);
+}
+.words h3 span {
+  color: var(--picked);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.3rem;
+}
+
+.live {
+  margin: 0;
+  width: 100%;
+  max-width: 36rem;
+}
+.live canvas {
+  display: block;
+  width: 100%;
+  touch-action: pan-y;
+}
+.live audio {
+  width: 100%;
+}
+.js .live audio {
+  display: none;
+}
+figcaption {
+  margin-top: 0.7rem;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: var(--quiet);
+}
+.control {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.8rem;
+}
+.control output {
+  min-width: 3.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.play {
+  min-width: 5.6rem;
+  padding: 0.35rem 1.2rem;
+  border-radius: 2rem;
+  background: var(--picked);
+  color: var(--ground);
+  font: 400 1.25rem/1.4 var(--display);
+}
+/* A bead on a string. */
+input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  height: 1.8rem;
+  margin: 0;
+  background: none;
+  cursor: grab;
+  -webkit-appearance: none;
+  appearance: none;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--brass);
+}
+input[type="range"]::-moz-range-track {
+  height: 2px;
+  background: var(--brass);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-top: calc(-0.6rem + 1px);
+  border-radius: 50%;
+  background: var(--picked);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--picked);
+}
+
+.shelf .thing {
+  margin-top: 2rem;
+}
+html body .thing:focus {
+  outline: none;
+}
+.thing .by {
+  color: var(--quiet);
+}
+html body .shelf .laid .words h3 {
+  font-size: 1.6rem;
+}
+html body .shelf .laid .words h3 span {
+  font-size: 1.4rem;
+}
+#by-hand .laid {
+  display: inline-grid;
+  width: min(100%, 19rem);
+  margin: 1.4rem 1.5rem 0 0;
+  vertical-align: top;
+}
+.verse {
+  display: grid;
+  text-align: right;
+  max-width: 32rem;
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 2;
+}
+.verse span + span {
+  padding-inline-start: 2rem;
+}
+
+/* ---------- search ---------- */
+
+.find {
+  width: min(100%, 34rem);
+  padding: 0.55rem 1.1rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.8rem;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 1.25rem/1.5 var(--text);
+}
+.count {
+  min-height: 1.7em;
+  margin: 0.5rem 0;
+  color: var(--quiet);
+}
+.found {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.found li {
+  margin: 0 0 0.55rem;
+}
+.found span {
+  margin-inline-start: 0.4rem;
+  color: var(--quiet);
+}
+.found b {
+  font-weight: 400;
+}
+
+@media (max-width: 480px) {
+  /* Two to a row on a phone. */
+  .row {
+    zoom: 0.8;
+  }
+  .row .by {
+    font-size: 1rem;
+  }
+  .tape .by {
+    font-size: 0.92rem;
+  }
+  .verse {
+    font-size: 1.02rem;
+  }
+  #by-hand .laid {
+    margin-right: 0;
+  }
+}
+@media (max-width: 760px) {
+  .thing {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .thing.open,
+  .tape.playing::before,
+  .tape.playing::after {
+    animation: none;
+  }
+  .row *,
+  .row a::before,
+  .row a::after {
+    transition: none !important;
+  }
+}

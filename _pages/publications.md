@@ -1,11 +1,13 @@
 ---
 layout: page
 permalink: /publications/
-title: publications
+title: Publications
 description: Reverse-chronological. Citation counts refresh automatically from Google Scholar.
-nav: true
+nav: false
 nav_order: 1
 ---
+
+<span class="on-work"></span>
 
 <!-- _pages/publications.md -->
 

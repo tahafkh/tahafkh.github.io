@@ -1,0 +1,525 @@
+/* Shared look of every page: colours, type, and the setar that carries the menu.
+   The theme's pages load this through third_party_libraries.google_fonts in _config.yml. */
+@font-face {
+  font-family: "Lalezar";
+  font-display: swap;
+  src: url("../fonts/lalezar-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Lalezar";
+  font-display: swap;
+  src: url("../fonts/lalezar-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: "Vazirmatn";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/vazirmatn-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Vazirmatn";
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/vazirmatn-latin-700.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Vazirmatn";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/vazirmatn-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC;
+}
+
+/* Lapis and turquoise on white, and the wood of the instrument. */
+html:root {
+  color-scheme: light;
+  --ground: #ffffff;
+  --ink: #14284b;
+  --quiet: #5a6b88;
+  --line: #d9e1ec;
+  --steel: #6f86a6;
+  --brass: #c98420;
+  --picked: #08798a;
+  --wood: #e9b566;
+  --on-wood: #14284b;
+  --edge: clamp(1rem, 4vw, 3.5rem);
+  --display: "Lalezar", "Vazirmatn", system-ui, sans-serif;
+  --text: "Vazirmatn", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --global-bg-color: var(--ground);
+  --global-text-color: var(--ink);
+  --global-text-color-light: var(--quiet);
+  --global-theme-color: var(--picked);
+  --global-hover-color: var(--picked);
+  --global-hover-text-color: #ffffff;
+  --global-divider-color: var(--line);
+  --global-card-bg-color: var(--ground);
+  --global-code-bg-color: #eef4f8;
+  --global-footer-bg-color: transparent;
+  --global-footer-text-color: var(--quiet);
+  --global-footer-link-color: var(--quiet);
+}
+html:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #0f1d33;
+  --ink: #edf2f8;
+  --quiet: #a5b5cb;
+  --line: #2a3d5c;
+  --steel: #9db2cf;
+  --brass: #e6ac52;
+  --picked: #5fd0d8;
+  --global-hover-text-color: #0f1d33;
+  --global-code-bg-color: #182a47;
+}
+
+/* The instrument shrinks into the menu, and grows back, as you move between pages. */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-group(setar) {
+  animation-duration: 0.45s;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+html body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 1.06rem/1.65 var(--text);
+}
+html body a {
+  color: var(--picked);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+html body a:hover {
+  text-decoration-thickness: 2px;
+}
+html body :focus-visible {
+  outline: 3px solid var(--picked);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ---------- theme pages: header ---------- */
+
+html body.fixed-top-nav {
+  padding-top: 0 !important;
+}
+#navbar {
+  position: static;
+  display: block;
+  padding: 1.2rem 0 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  opacity: 1;
+  overflow-x: clip;
+}
+#navbar > .container {
+  position: relative;
+  display: block !important;
+  max-width: 87.5rem;
+  margin: 0 auto;
+  padding: 0 var(--edge);
+}
+#navbar .navbar-brand {
+  display: inline-block;
+  margin: 0;
+  padding: 0;
+  font: 400 1.9rem/1.15 var(--display);
+  color: var(--ink);
+  text-decoration: none;
+  white-space: normal;
+}
+#navbar .navbar-brand .font-weight-bold {
+  font-weight: 400;
+}
+#navbar .navbar-toggler {
+  display: none;
+}
+/* The theme hides the menu on phones with an !important rule in a cascade layer.
+   Among !important rules the earliest layer wins, so this joins the theme's own early "theme" layer. */
+@layer theme {
+  #navbar .navbar-collapse {
+    display: block !important;
+  }
+}
+#navbar .navbar-collapse {
+  width: 100%;
+  margin: 0;
+  height: auto;
+  overflow: visible;
+}
+#navbar .navbar-nav {
+  --h: 3.4rem;
+  position: relative;
+  display: flex !important;
+  flex-direction: row;
+  width: auto;
+  align-items: stretch;
+  justify-content: flex-start;
+  height: var(--h);
+  margin: 2.3rem calc(var(--h) * 2.45) 3.2rem calc(var(--h) * 0.74);
+  padding: 0;
+  list-style: none;
+  background:
+    linear-gradient(var(--steel), var(--steel)) 0 17% / 100% 1px no-repeat,
+    linear-gradient(#fff8e6, #fff8e6) 0 39% / 100% 1px no-repeat,
+    linear-gradient(var(--steel), var(--steel)) 0 61% / 100% 1px no-repeat,
+    linear-gradient(#a2661a, #a2661a) 0 84% / 100% 2px no-repeat,
+    var(--wood);
+  view-transition-name: setar;
+}
+#navbar .navbar-nav::before,
+#navbar .navbar-nav::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+#navbar .navbar-nav::before {
+  right: 100%;
+  width: calc(var(--h) * 0.74);
+  height: calc(var(--h) * 1.478);
+  background-image: url("../img/setar-head.svg");
+}
+#navbar .navbar-nav::after {
+  left: calc(100% - 1px);
+  width: calc(var(--h) * 2.5);
+  height: calc(var(--h) * 2.4);
+  background-image: url("../img/setar-bowl.svg");
+}
+#navbar .nav-item {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0 clamp(0.3rem, 1.5vw, 1.5rem);
+  border-right: 2px solid #fff3d6;
+}
+#navbar .nav-item .nav-link {
+  display: block;
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.5rem;
+  background: var(--wood);
+  font: 400 1.2rem/1.2 var(--display);
+  color: var(--on-wood, #14284b);
+  text-decoration: none;
+}
+#navbar .nav-item .nav-link:hover {
+  background: #fff3d6;
+}
+#navbar .nav-item.active .nav-link {
+  background: #14284b;
+  color: #ffffff;
+}
+#navbar .nav-item:has(#search-toggle),
+#navbar .toggle-container {
+  position: absolute;
+  top: -5.1rem;
+  right: 2.6rem;
+  padding: 0;
+  border: 0;
+}
+#navbar .toggle-container {
+  right: 0;
+}
+#navbar button {
+  padding: 0.35rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+#navbar #search-toggle .nav-link {
+  padding: 0;
+  background: none;
+  font: 400 0.95rem var(--text);
+  color: var(--quiet);
+  white-space: nowrap;
+}
+#navbar .nav-item .sr-only {
+  position: absolute;
+}
+
+/* ---------- theme pages: content ---------- */
+
+html body > .container[role="main"] {
+  max-width: 56rem;
+  margin: 0 auto !important;
+  padding: 0 var(--edge) 4rem;
+}
+@media (min-width: 87.5rem) {
+  html body > .container[role="main"] {
+    max-width: 87.5rem;
+    padding-right: calc(87.5rem - 56rem);
+  }
+}
+html body .post-header {
+  margin: 0 0 1.8rem;
+  text-align: left;
+}
+html body .post-title,
+html body .header-bar h1 {
+  margin: 0;
+  font: 400 clamp(2.6rem, 6vw, 3.6rem) / 1.05 var(--display);
+  color: var(--ink);
+  letter-spacing: 0;
+}
+html body .header-bar {
+  padding: 0 0 1rem;
+  border: 0;
+  text-align: left;
+}
+html body .post-description {
+  margin: 0.5rem 0 0;
+  font-size: 1.06rem;
+  color: var(--quiet);
+}
+html body .post article h2,
+html body .post-content h2 {
+  margin: 2.6rem 0 0.8rem;
+  font: 400 1.8rem/1.15 var(--display);
+  color: var(--ink);
+}
+html body .post article h3 {
+  font: 700 1.1rem/1.4 var(--text);
+  color: var(--ink);
+}
+html body .news table,
+html body .archive table {
+  width: 100%;
+  background: none;
+  color: var(--ink);
+}
+html body .news th,
+html body .news td,
+html body .archive th,
+html body .archive td {
+  padding: 0.7rem 1rem 0.7rem 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  vertical-align: top;
+}
+html body .news th,
+html body .archive th {
+  width: 8.5rem !important;
+  font-weight: 400;
+  color: var(--quiet);
+  white-space: nowrap;
+}
+
+/* publications */
+html body .bibsearch-form-input {
+  max-width: 20rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--ground);
+  color: var(--ink);
+  font: inherit;
+}
+html body .publications h2.bibliography {
+  margin: 2rem 0 1rem;
+  padding: 0;
+  border: 0;
+  text-align: left;
+  font: 400 1.8rem/1.15 var(--display);
+  color: var(--ink);
+}
+html body .publications ol.bibliography {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html body .publications ol.bibliography > li {
+  margin: 0 0 2.4rem;
+}
+html body .publications .row {
+  display: block;
+  margin: 0;
+}
+html body .publications .row > div {
+  width: auto;
+  max-width: 46rem;
+  padding: 0;
+}
+html body .publications .abbr {
+  margin-bottom: 0.4rem;
+}
+html body .publications .abbr abbr {
+  display: inline-block;
+  width: auto !important;
+  max-width: max-content;
+  padding: 0.12rem 0.7rem;
+  border-radius: 1rem;
+  font: 700 0.85rem/1.5 var(--text);
+  text-decoration: none;
+}
+html[data-theme="dark"] body .publications .abbr abbr {
+  box-shadow: 0 0 0 1px var(--steel);
+}
+html body .publications .abbr abbr a {
+  color: #ffffff;
+  text-decoration: none;
+}
+html body .publications .title {
+  font: 700 1.25rem/1.4 var(--text);
+}
+html body .publications .author a,
+html body .publications .author em {
+  border: 0;
+}
+html body .publications .links {
+  margin-top: 0.5rem;
+}
+html body .publications a.btn {
+  margin: 0 0.4rem 0.4rem 0;
+  padding: 0.2rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: none;
+  color: var(--picked);
+  font: 400 0.95rem/1.5 var(--text);
+  text-transform: none;
+  text-decoration: none;
+  box-shadow: none;
+}
+html body .publications a.btn:hover {
+  border-color: var(--picked);
+}
+html body .publications a.btn.award {
+  border-color: var(--brass);
+  color: var(--ink);
+}
+
+/* CV */
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.2rem;
+  margin: 0;
+}
+.cv-entry {
+  display: grid;
+  grid-template-columns: 11.5rem minmax(0, 1fr);
+  gap: 0 1.5rem;
+  margin: 0 0 1.6rem;
+}
+.cv-entry.tight {
+  margin-bottom: 0.7rem;
+}
+.cv-entry .when {
+  color: var(--quiet);
+}
+.cv-entry p,
+.cv-entry ul {
+  margin: 0;
+}
+.cv-entry ul {
+  padding: 0;
+  list-style: none;
+}
+.cv-entry .what {
+  font-weight: 700;
+}
+.cv-entry .where {
+  color: var(--quiet);
+}
+.cv-entry .more {
+  margin-top: 0.35rem;
+}
+
+html body footer[role="contentinfo"] {
+  position: static;
+  margin: 0;
+  padding: 0 0 1.5rem;
+  border: 0;
+  background: none;
+  font-size: 0.95rem;
+}
+html body footer[role="contentinfo"] .container {
+  max-width: 87.5rem;
+  margin: 0 auto;
+  padding: 0 var(--edge);
+  text-align: left;
+  color: var(--quiet);
+}
+
+@media (max-width: 640px) {
+  #navbar .navbar-brand {
+    max-width: 70vw;
+    font-size: 1.6rem;
+  }
+  #navbar .navbar-nav {
+    --h: 2.8rem;
+    margin: 1.6rem calc(var(--edge) * -1) 2.6rem;
+    padding-left: 0.4rem;
+  }
+  #navbar .navbar-nav::before {
+    display: none;
+  }
+  #navbar .navbar-nav::after {
+    left: calc(100% - 1.5rem);
+  }
+  #navbar .nav-item {
+    padding: 0;
+  }
+  #navbar .nav-item:nth-last-child(3) {
+    border: 0;
+  }
+  #navbar .nav-item .nav-link {
+    padding: 0.25rem 0.3rem;
+    font-size: clamp(0.8rem, 3.9vw, 1.05rem);
+  }
+  #navbar .nav-item:has(#search-toggle),
+  #navbar .toggle-container {
+    top: -3.9rem;
+    right: 2.9rem;
+  }
+  #navbar .toggle-container {
+    right: 1rem;
+  }
+  #navbar #search-toggle .nav-link {
+    font-size: 0;
+  }
+  #navbar #search-toggle .nav-link i {
+    font-size: 1rem;
+  }
+  .cv-entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* News, here and on the home page */
+.latest {
+  margin: 0;
+}
+.latest div {
+  display: grid;
+  grid-template-columns: 5.6rem minmax(0, 1fr);
+  margin-bottom: 0.7rem;
+}
+.latest dt {
+  font-weight: 400;
+  color: var(--quiet);
+}
+.latest dd {
+  margin: 0;
+}
+
+/* Publications and Code hang on the work string, so the menu says so. */
+/*! purgecss ignore: it cannot read :has() and would drop this */
+html body:has(.on-work) #navbar .nav-link[href$="/work/"] {
+  background: #14284b;
+  color: #ffffff;
+}

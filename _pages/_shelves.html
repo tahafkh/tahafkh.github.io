@@ -1,0 +1,74 @@
+{%- comment -%} One string's page: its shelves, and whatever is in _things/<string
+  >/<shelf
+    >/. {%- endcomment -%} {%- assign string = site.data.strings | where: 'id', page.string | first -%}
+    <link rel="stylesheet" href="{{ '/assets/css/shelves.css' | relative_url }}" />
+    <script src="{{ '/assets/js/shelves.js' | relative_url }}" defer></script>
+    {% for shelf in string.shelves %} {%- capture folder -%}_things/{{ string.id }}/{{ shelf.id }}/{%- endcapture -%} {%- assign things = site.things
+    | where_exp: 'x', 'x.relative_path contains folder' | sort: 'year' -%} {%- assign placed = things | where_exp: 'x', 'x.order' -%} {%- if
+    placed.size > 0 -%}{%- assign things = things | sort: 'order' -%}{%- endif -%}
+    <section class="shelf" id="{{ shelf.id }}">
+      <h2>{% if shelf.url %}<a href="{{ shelf.url | relative_url }}">{{ shelf.label }}</a>{% else %}{{ shelf.label }}{% endif %}</h2>
+      {% if shelf.text %}
+      <p class="about">{{ shelf.text }}</p>
+      {% endif %} {% if shelf.shape and shelf.shape != 'page' %}
+      <div class="rows">
+        {% assign groups = things | group_by: 'group' %} {% for group in groups %}
+        <div class="group">
+          {% if group.name != '' %}
+          <h3>{{ group.name }}</h3>
+          {% endif %}
+          <ul class="row {{ shelf.shape }}s">
+            {% for thing in group.items %}
+            <li>
+              <a
+                class="{{ shelf.shape }}"
+                href="#{{ thing.slug }}"
+                style="--size: {{ thing.size | default: 100 }}; --root: {{ thing.size | default: 100 | times: 1.0 }}; --volumes: {{ thing.volumes | default: 1 }}"
+              >
+                <span class="art" aria-hidden="true"></span>
+                <span class="name">{{ thing.title }}</span>
+                <span class="by">{{ thing.by }}</span>
+              </a>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %} {% for thing in things %}
+      <div
+        class="thing{% if shelf.shape == 'page' %} laid{% endif %}"
+        id="{{ thing.slug }}"
+        tabindex="-1"
+        role="group"
+        aria-labelledby="{{ thing.slug }}-title"
+      >
+        <div class="words">
+          <h3 id="{{ thing.slug }}-title">{{ thing.title }} {% if thing.fa %}<span lang="fa" dir="rtl">{{ thing.fa }}</span>{% endif %}</h3>
+          {% if thing.by or thing.year %}
+          <p class="by">{{ thing.by }}{% if thing.year %}{% if thing.by %}, {% endif %}{{ thing.when | default: thing.year }}{% endif %}</p>
+          {% endif %} {{ thing.content | markdownify }} {% if thing.links %}
+          <p class="links">{% for link in thing.links %}<a href="{{ link[1] }}">{{ link[0] }}</a> {% endfor %}</p>
+          {% endif %}
+        </div>
+        {% if thing.verse %}
+        <p class="verse" lang="fa" dir="rtl">{% for half in thing.verse %}<span>{{ half }}</span> {% endfor %}</p>
+        {% endif %} {% if thing.live or thing.src %}
+        <figure class="live" data-live="{{ thing.live | default: 'recording' }}">
+          {% if thing.src %}<audio
+            controls
+            preload="none"
+            src="{{ thing.src | relative_url }}"
+            aria-label="{{ thing.title }}, {{ thing.by }}, played by Taha"
+          ></audio
+          >{% endif %} {% if thing.caption %}
+          <figcaption>{{ thing.caption }}</figcaption>
+          {% endif %}
+        </figure>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </section>
+    {% endfor %}
+  </shelf></string
+>

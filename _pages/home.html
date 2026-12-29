@@ -1,0 +1,100 @@
+---
+layout: null
+title: Home
+permalink: /
+---
+
+{% assign full_name = site.first_name | append: ' ' | append: site.middle_name | append: ' ' | append: site.last_name %} {% assign about =
+site.description | strip_newlines | strip | escape %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ full_name }}</title>
+    <meta name="description" content="{{ about }}" />
+    <meta name="author" content="{{ full_name }}" />
+    <meta property="og:title" content="{{ full_name }}" />
+    <meta property="og:description" content="{{ about }}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="{{ '/' | absolute_url }}" />
+    <meta property="og:image" content="{{ '/assets/img/taha.jpg' | absolute_url }}" />
+    <link rel="canonical" href="{{ '/' | absolute_url }}" />
+    <link rel="icon" href="{{ '/assets/img/favicon.svg' | relative_url | bust_file_cache }}" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="{{ site.apple_touch_icon | relative_url | bust_file_cache }}" />
+    <link rel="preload" href="{{ '/assets/fonts/lalezar-latin.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}" />
+    <link rel="stylesheet" href="{{ '/assets/css/strings.css' | relative_url }}" />
+    <script>
+      // Same setting the theme's switch writes on the other pages: light, dark or system.
+      (() => {
+        const root = document.documentElement;
+        const saved = localStorage.getItem("theme");
+        const dark = saved === "dark" || (saved !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        root.classList.add("js");
+        root.dataset.theme = dark ? "dark" : "light";
+      })();
+    </script>
+    <script src="{{ '/assets/js/strings.js' | relative_url }}" defer></script>
+  </head>
+  <body data-notes="{{ '/assets/audio/setar/' | relative_url }}">
+    <header class="top">
+      <h1>{{ full_name }}</h1>
+      <nav aria-label="Pages">
+        <a href="{{ '/search/' | relative_url }}">Search</a>
+        <button type="button" class="shade" hidden>Dark</button>
+        <button type="button" class="sound" aria-pressed="false" hidden>Sound is off</button>
+      </nav>
+    </header>
+
+    <main>
+      <div class="reach">
+        <nav class="neck" aria-label="Things on the strings">
+          <div class="plank">
+            {% for string in site.data.strings %}
+            <section class="string" id="{{ string.id }}">
+              <h2><a href="{{ string.id | prepend: '/' | append: '/' | relative_url }}">{{ string.id }}</a></h2>
+              <ul>
+                {% for shelf in string.shelves %} {% capture link %}/{{ string.id }}/#{{ shelf.id }}{% endcapture %}
+                <li data-cents="{{ shelf.cents }}"><a href="{{ shelf.url | default: link | relative_url }}">{{ shelf.label }}</a></li>
+                {% endfor %}
+              </ul>
+            </section>
+            {% endfor %}
+          </div>
+          <canvas class="wires" aria-hidden="true"></canvas>
+        </nav>
+      </div>
+      <p class="hint">Slide along the neck. There is more to the right.</p>
+
+      <div class="body">
+        <section class="hello">
+          <div>
+            <h2>Hi, I'm Taha</h2>
+            <p>
+              I came from Tehran to Okinawa for a Ph.D. at <a href="https://www.oist.jp/">OIST</a>, where I study computation that has to happen one
+              step after another. The rest is music, films, books, games, football, and anything that shows me a side of life I hadn't thought of.
+            </p>
+            <p>This is a setar, the Iranian lute I play. Pick a word on its strings.</p>
+            <p class="links">
+              <a href="mailto:{{ site.data.socials.email }}">Email</a>
+              <a href="https://github.com/{{ site.data.socials.github_username }}">GitHub</a>
+              <a href="https://scholar.google.com/citations?user={{ site.data.socials.scholar_userid }}">Scholar</a>
+              <a href="https://www.linkedin.com/in/{{ site.data.socials.linkedin_username }}">LinkedIn</a>
+              <a href="https://x.com/{{ site.data.socials.x_username }}">X</a>
+            </p>
+            <h3><a href="{{ '/news/' | relative_url }}">News</a></h3>
+            {% include_relative _latest.html limit=2 %}
+          </div>
+          <figure class="portrait">
+            <img src="{{ '/assets/img/taha.jpg' | relative_url }}" width="800" height="960" alt="Taha smiling, wearing headphones" />
+          </figure>
+        </section>
+      </div>
+    </main>
+
+    <footer class="home-foot">
+      <p>Every note on this page is cut from my own recordings. The code was written with Claude.</p>
+    </footer>
+  </body>
+</html>

@@ -95,8 +95,8 @@ al_folio:
 # -----------------------------------------------------------------------------
 
 navbar_fixed: true
-footer_fixed: true
-search_enabled: true
+footer_fixed: false
+search_enabled: false # the site has its own search, _pages/search.html
 socials_in_search: true
 posts_in_search: true
 bib_search: true
@@ -111,7 +111,7 @@ max_width: 930px
 # see https://schema.org/docs/faq.html for more information
 serve_og_meta: true # Include Open Graph meta tags in the HTML head
 serve_schema_org: true # Include Schema.org in the HTML head
-og_image: /assets/img/prof_pic.jpg # The site-wide (default for all links) Open Graph preview image
+og_image: /assets/img/taha.jpg # The site-wide (default for all links) Open Graph preview image
 
 # -----------------------------------------------------------------------------
 # Analytics and search engine verification
@@ -135,7 +135,7 @@ bing_site_verification: # out your bing-site-verification ID (Bing Webmaster)
 # Blog
 # -----------------------------------------------------------------------------
 
-blog_name: notes # blog_name will be displayed in your blog page
+blog_name: Notes # blog_name will be displayed in your blog page
 blog_description: # optional tagline shown under the blog name; empty until there are notes
 permalink: /blog/:year/:title/
 lsi: false # produce an index for related posts
@@ -198,6 +198,8 @@ collections:
     output: true
   teachings:
     output: true
+  things: # what stands on the shelves; shown on /work/, /sound/, /story/ and /play/
+    output: false
 
 # -----------------------------------------------------------------------------
 # Jekyll settings
@@ -294,6 +296,27 @@ defaults:
       path: "assets"
     values:
       sitemap: false
+  # A thing has no page of its own: its link opens it on its shelf.
+  - scope:
+      path: "_things/work"
+      type: things
+    values:
+      permalink: "/work/#:name"
+  - scope:
+      path: "_things/sound"
+      type: things
+    values:
+      permalink: "/sound/#:name"
+  - scope:
+      path: "_things/story"
+      type: things
+    values:
+      permalink: "/story/#:name"
+  - scope:
+      path: "_things/play"
+      type: things
+    values:
+      permalink: "/play/#:name"
 
 sass:
   style: compressed
@@ -468,7 +491,7 @@ enable_darkmode: true # enables switching between light/dark modes
 enable_navbar_social: true # enables displaying social links in the navbar on the about page
 enable_project_categories: true # enables categorization of projects into multiple categories
 enable_medium_zoom: true # enables image zoom feature (as on medium.com)
-enable_progressbar: true # enables a horizontal progress bar linked to the vertical scroll position
+enable_progressbar: false # enables a horizontal progress bar linked to the vertical scroll position
 enable_video_embedding: false # enables video embedding for bibtex entries. If false, the button opens the video link in a new window.
 
 # -----------------------------------------------------------------------------
@@ -532,7 +555,7 @@ third_party_libraries:
     version: "5.5.0"
   google_fonts:
     url:
-      fonts: "https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&display=swap"
+      fonts: "/assets/css/site.css" # the site's own look and fonts; the theme links this on every page
   highlightjs:
     integrity:
       css:

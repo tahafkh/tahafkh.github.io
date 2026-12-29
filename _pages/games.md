@@ -3,7 +3,7 @@ layout: page
 permalink: /games/
 title: games
 description: Games worth the hours.
-nav: true
+nav: false
 nav_order: 6
 ---
 
