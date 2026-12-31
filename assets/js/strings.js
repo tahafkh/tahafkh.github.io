@@ -34,14 +34,21 @@
     if (audio.state === "suspended") audio.resume();
     return audio;
   };
+  const files = {};
+  const fetchNote = (name) =>
+    (files[name] ??= fetch(`${document.body.dataset.notes}${name}.wav`)
+      .then((res) => res.arrayBuffer())
+      .catch((err) => {
+        delete files[name];
+        throw err;
+      }));
+  let loading = null;
   const loadNotes = () =>
-    Promise.all(
+    (loading ??= Promise.all(
       ["high", "middle", "low"].map(async (name) => {
-        if (notes[name]) return;
-        const res = await fetch(`${document.body.dataset.notes}${name}.wav`);
-        notes[name] = await audio.decodeAudioData(await res.arrayBuffer());
+        notes[name] = await audio.decodeAudioData(await fetchNote(name));
       })
-    );
+    ).catch(() => (loading = null)));
   const ring = (i, cents, level) => {
     const voice = VOICES[i];
     if (!soundOn || !audio || !notes[voice.file]) return;
@@ -63,9 +70,10 @@
   const along = (cents) => 1 - 2 ** (-cents / 1200);
   // Where the gut frets are tied on a Persian neck, quarter tones included.
   const FRETS = [90, 135, 205, 295, 340, 410, 500, 590, 700, 790, 835, 905, 995, 1040, 1110, 1200, 1290, 1340, 1410, 1500, 1610, 1700];
-  // The bowl's bridge and tail, as fractions of its drawing (assets/img/setar-bowl.svg).
-  const BRIDGE = 330 / 460;
-  const TAIL = 447 / 460;
+  // On a phone the setar stands upright. "Along" is down the neck there, and "across" is sideways.
+  const upright = matchMedia("(max-width: 820px)");
+  // Where the bridge and the tail are on the drawings of the bowl, lying (setar-bowl.svg) and upright (setar-bowl-up.svg).
+  const BOWL = { lying: { bridge: 330 / 460, tail: 447 / 460 }, upright: { bridge: 148 / 240, tail: 230 / 240 } };
 
   const strings = $$(".string", neck).map((el, i) => ({
     el,
@@ -80,20 +88,24 @@
   const measure = () => {
     const outer = neck.getBoundingClientRect();
     const wood = plank.getBoundingClientRect();
-    const bowl = parseFloat(getComputedStyle(neck, "::after").width);
-    const nut = wood.left - outer.left;
-    const end = wood.right - outer.left;
+    const up = upright.matches;
+    const at = up ? BOWL.upright : BOWL.lying;
+    const bowl = parseFloat(getComputedStyle(neck, "::after")[up ? "height" : "width"]);
+    const nut = up ? wood.top - outer.top : wood.left - outer.left;
+    const end = up ? wood.bottom - outer.top : wood.right - outer.left;
     box = {
+      up,
       w: outer.width,
       h: outer.height,
       nut,
       end,
-      middle: (wood.top + wood.bottom) / 2 - outer.top,
-      bridge: end + bowl * BRIDGE,
-      tail: end + bowl * TAIL,
+      middle: up ? outer.width / 2 : (wood.top + wood.bottom) / 2 - outer.top,
+      bridge: end + bowl * at.bridge,
+      tail: end + bowl * at.tail,
     };
     for (const s of strings) {
-      s.line = s.el.getBoundingClientRect().bottom - outer.top - 4;
+      const r = s.el.getBoundingClientRect();
+      s.line = up ? (r.left + r.right) / 2 - outer.left : r.bottom - outer.top - 4;
       for (const item of s.items) item.li.style.setProperty("--at", `${item.pos * (box.bridge - nut)}px`);
     }
     draw(performance.now());
@@ -119,16 +131,23 @@
     if (!box) return;
     const g = fit(wires, box.w, box.h);
     const span = box.bridge - box.nut;
-    // Each fret shows as a short tie across a string, so it never cuts through a word.
+    const to = (step, along, across) => (box.up ? g[step](across, along) : g[step](along, across));
+    // Lying down, a fret shows as a short tie across each string, so it never cuts through a word.
+    // Upright, the words sit on labels of their own and the frets can run right across.
     g.strokeStyle = "#fff3d6";
     g.lineWidth = 2;
     g.beginPath();
     for (const c of FRETS) {
       const x = box.nut + along(c) * span;
       if (x > box.end - 6) break;
+      if (box.up) {
+        to("moveTo", x, box.w * 0.07);
+        to("lineTo", x, box.w * 0.93);
+        continue;
+      }
       for (const s of strings) {
-        g.moveTo(x, s.line - 6);
-        g.lineTo(x, s.line + 6);
+        to("moveTo", x, s.line - 6);
+        to("lineTo", x, s.line + 6);
       }
     }
     g.stroke();
@@ -140,10 +159,11 @@
       g.beginPath();
       for (let k = 0; k <= steps; k++) {
         const f = k / steps;
-        g.lineTo(box.nut + f * span, s.line + (live ? sway(s, f, now) * 15 : 0));
+        to("lineTo", box.nut + f * span, s.line + (live ? sway(s, f, now) * 15 : 0));
       }
-      g.lineTo(box.tail, box.middle + (s.i - 1.5) * 7);
+      to("lineTo", box.tail, box.middle + (s.i - 1.5) * 7);
       g.stroke();
+      if (box.up) continue;
       for (const item of s.items) {
         g.beginPath();
         g.arc(box.nut + item.pos * span, s.line, 4.5, 0, 7);
@@ -188,31 +208,92 @@
     }
   }
 
-  // Run the mouse across the strings and they answer, open.
-  let lastY = null;
-  neck.addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "mouse") return;
-    const y = e.clientY - neck.getBoundingClientRect().top;
-    if (lastY !== null && !e.target.closest("a")) {
-      for (const s of strings) {
-        if (lastY < s.line !== y < s.line) pluck(s, 0, 0, Math.min(1, 0.35 + Math.abs(y - lastY) / 50));
-      }
-    }
-    lastY = y;
-  });
-  neck.addEventListener("pointerleave", () => (lastY = null));
+  /* ---------- playing it ---------- */
 
   const soundButton = $(".sound");
-  soundButton.hidden = false;
-  soundButton.addEventListener("click", async () => {
-    soundOn = !soundOn;
-    soundButton.setAttribute("aria-pressed", soundOn);
-    soundButton.textContent = soundOn ? "Sound is on" : "Sound is off";
-    if (!soundOn) return;
+  let chosen = false; // has the visitor used the sound button? Then leave their choice alone.
+  const setSound = async (on) => {
+    soundOn = on;
+    soundButton.setAttribute("aria-pressed", on);
+    soundButton.textContent = on ? "Sound is on" : "Sound is off";
+    if (!on) return;
     wake();
     await loadNotes();
-    [3, 2, 1, 0].forEach((i, k) => setTimeout(() => pluck(strings[i], 0, 0, 0.8), k * 130));
+  };
+  soundButton.hidden = false;
+  soundButton.addEventListener("click", async () => {
+    chosen = true;
+    await setSound(!soundOn);
+    if (soundOn) [3, 2, 1, 0].forEach((i, k) => setTimeout(() => pluck(strings[i], 0, 0, 0.8), k * 130));
   });
+
+  const spot = (e) => {
+    const r = neck.getBoundingClientRect();
+    const [x, y] = [e.clientX - r.left, e.clientY - r.top];
+    return box.up ? { along: y, across: x } : { along: x, across: y };
+  };
+  // The note under a finger: the nearest fret on the neck, the open string over the bowl.
+  const noteAt = (along) => {
+    if (along > box.end || along < box.nut) return 0;
+    const f = (along - box.nut) / (box.bridge - box.nut);
+    const cents = -1200 * Math.log2(1 - f);
+    return [0, ...FRETS].reduce((best, c) => (Math.abs(c - cents) < Math.abs(best - cents) ? c : best));
+  };
+
+  // Run the mouse or a finger across the strings and they answer.
+  let last = null;
+  let touch = null; // { x, y, played: [[string, cents, amp]] } while a finger or button is down
+  const strum = (e) => {
+    const here = spot(e);
+    if (last !== null) {
+      for (const s of strings) {
+        if (last < s.line === here.across < s.line) continue;
+        const cents = touch ? noteAt(here.along) : 0;
+        const amp = Math.min(1, 0.35 + Math.abs(here.across - last) / 50);
+        pluck(s, cents, along(cents), amp);
+        if (touch) touch.played.push([s, cents, amp]);
+      }
+    }
+    last = here.across;
+  };
+  neck.addEventListener("pointerdown", (e) => {
+    touch = { x: e.clientX, y: e.clientY, played: [] };
+    // Get the notes ready while the finger is still moving.
+    if (!chosen && !audio) {
+      wake();
+      loadNotes();
+    }
+    last = spot(e).across;
+  });
+  neck.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "mouse" && !touch && e.target.closest("a")) last = spot(e).across;
+    else if (e.pointerType === "mouse" || touch) strum(e);
+  });
+  neck.addEventListener("pointerup", async (e) => {
+    if (!touch) return;
+    const { x, y, played } = touch;
+    touch = null;
+    if (e.pointerType !== "mouse") last = null;
+    // A tap on the wood plays the nearest string. A tap on a word is a link.
+    if (!played.length && !e.target.closest("a") && Math.hypot(e.clientX - x, e.clientY - y) < 10) {
+      const here = spot(e);
+      const s = strings.reduce((a, b) => (Math.abs(b.line - here.across) < Math.abs(a.line - here.across) ? b : a));
+      const cents = noteAt(here.along);
+      pluck(s, cents, along(cents));
+      played.push([s, cents, 1]);
+    }
+    // Browsers allow sound only after a touch has ended, so the first strum is heard as the finger lifts.
+    if (played.length && !soundOn && !chosen) {
+      await setSound(true);
+      played.forEach(([s, cents, amp], k) => setTimeout(() => ring(s.i, cents, amp), k * 90));
+    }
+  });
+  for (const gone of ["pointercancel", "pointerleave"]) {
+    neck.addEventListener(gone, () => {
+      last = null;
+      touch = null;
+    });
+  }
 
   /* ---------- light and dark ---------- */
 
@@ -227,8 +308,11 @@
     nameShade();
   });
 
+  // A phone gets the three small notes in advance, so the first strum answers at once.
+  if (matchMedia("(pointer: coarse)").matches) addEventListener("load", () => ["high", "middle", "low"].forEach((n) => fetchNote(n).catch(() => {})));
+
   measure();
-  new ResizeObserver(measure).observe(plank);
+  new ResizeObserver(measure).observe(neck);
   if (document.fonts) document.fonts.ready.then(measure);
   if (!still.matches) [3, 2, 1, 0].forEach((i, k) => setTimeout(() => pluck(strings[i], 0, 0, 0.8), 350 + k * 150));
 })();

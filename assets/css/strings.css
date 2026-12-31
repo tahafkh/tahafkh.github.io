@@ -70,22 +70,14 @@ button {
 
 /* ---------- the setar ---------- */
 
-.reach {
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-}
-.reach::-webkit-scrollbar {
-  display: none;
-}
 .neck {
   position: relative;
   display: flex;
   align-items: center;
   width: 100%;
-  min-width: 76rem;
   max-width: 87.5rem;
-  height: 30rem;
+  --u: min(1rem, 1.25vw); /* the whole instrument shrinks with the window */
+  height: calc(30 * var(--u));
   margin: 0 auto;
   padding: 0 var(--edge);
   view-transition-name: setar;
@@ -97,21 +89,21 @@ button {
   background: center / 100% 100% no-repeat;
 }
 .neck::before {
-  width: 8.125rem;
-  height: 16.25rem;
+  width: calc(8.125 * var(--u));
+  height: calc(16.25 * var(--u));
   background-image: url("../img/setar-head.svg");
 }
 .neck::after {
-  width: 28.75rem;
-  height: 27.5rem;
+  width: calc(28.75 * var(--u));
+  height: calc(27.5 * var(--u));
   margin-left: -1px;
   background-image: url("../img/setar-bowl.svg");
 }
 .plank {
   position: relative;
   flex: 1;
-  height: 11rem;
-  padding: 0.2rem 0 0.8rem;
+  height: calc(11 * var(--u));
+  padding: calc(0.2 * var(--u)) 0 calc(0.8 * var(--u));
   background: linear-gradient(#efc27a, var(--wood) 30%, var(--wood) 75%, #d79d49);
 }
 .wires {
@@ -123,15 +115,16 @@ button {
 }
 .string {
   position: relative;
-  height: 2.5rem;
+  z-index: 1;
+  height: calc(2.5 * var(--u));
 }
 .string h2 {
   position: absolute;
   right: 100%;
-  bottom: 0.3rem;
-  width: 6.3rem;
-  margin: 0 0.9rem 0 0;
-  font: 400 1.25rem/1.2 var(--display);
+  bottom: calc(0.3 * var(--u));
+  width: calc(6.3 * var(--u));
+  margin: 0 calc(0.9 * var(--u)) 0 0;
+  font: 400 calc(1.25 * var(--u))/1.2 var(--display);
   text-align: right;
   color: #ffe9bd;
 }
@@ -154,17 +147,14 @@ button {
 }
 .string li a {
   display: block;
-  padding: 0.6rem 0.35rem 0.35rem 0.5rem;
-  font: 400 1.36rem/1.1 var(--display);
+  padding: calc(0.6 * var(--u)) calc(0.35 * var(--u)) calc(0.35 * var(--u)) calc(0.5 * var(--u));
+  font: 400 calc(1.36 * var(--u))/1.1 var(--display);
   color: var(--on-wood);
   white-space: nowrap;
   text-decoration: none;
 }
 .string li a:hover {
   color: #7a2f0c;
-}
-.hint {
-  display: none;
 }
 
 /* ---------- under the instrument ---------- */
@@ -218,50 +208,75 @@ button {
 /* Small laptops: a smaller bowl leaves the words their room. */
 @media (max-width: 1400px) {
   .neck {
-    height: 24rem;
+    height: calc(24 * var(--u));
   }
   .neck::after {
-    width: 22rem;
-    height: 23.5rem;
+    width: calc(22 * var(--u));
+    height: calc(23.5 * var(--u));
   }
 }
 
-/* Smaller screens: the setar keeps its size and you slide along it, as a hand does. */
-@media (max-width: 1279px) {
+/* Phones: the setar stands upright and fits the screen. Strumming goes sideways, scrolling stays free. */
+@media (max-width: 820px) {
   .neck {
-    min-width: 80rem;
-  }
-  .hint {
-    display: block;
-    margin: 0 0 1rem;
-    padding: 0 var(--edge);
-    font-size: 0.98rem;
-    color: var(--quiet);
-  }
-}
-@media (max-width: 760px) {
-  .neck {
-    min-width: 76rem;
-    margin: -2rem auto -2.2rem;
-  }
-  .plank {
-    height: 9.6rem;
-    padding: 0 0 0.8rem;
-  }
-  .string {
-    height: 2.2rem;
+    flex-direction: column;
+    width: min(100%, 28rem);
+    height: auto;
+    margin: 0.8rem auto 1.6rem;
+    padding: 0;
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
   .neck::before {
-    width: 5rem;
-    height: 14.18rem;
+    width: 100%;
+    height: 3.8rem;
+    background-image: url("../img/setar-head-up.svg");
   }
   .neck::after {
-    height: 20.5rem;
+    width: 100%;
+    height: 14rem;
+    margin: -1px 0 0;
+    background-image: url("../img/setar-bowl-up.svg");
+  }
+  .plank {
+    display: flex;
+    flex: none;
+    width: 86%;
+    height: 16rem;
+    padding: 0;
+    background: linear-gradient(90deg, #d79d49, #efc27a 25%, var(--wood) 70%, #d79d49);
+  }
+  .string {
+    flex: 1;
+    width: 0;
+    height: 100%;
   }
   .string h2 {
-    width: 3.8rem;
-    margin-right: 0.7rem;
-    font-size: 1.1rem;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    width: auto;
+    margin: 0;
+    font-size: 1.15rem;
+    text-align: center;
+  }
+  .string h2 a {
+    display: block;
+    padding: 1rem 0 0.85rem;
+  }
+  .string li {
+    top: var(--at, 0);
+    bottom: auto;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .string li a {
+    padding: 0.42rem 0.4rem 0.38rem;
+    border-radius: 0.5rem;
+    background: #fff3d6;
+    font-size: clamp(0.82rem, 3.9vw, 1.1rem);
   }
   .top {
     position: relative;
@@ -273,6 +288,8 @@ button {
   .top h1 {
     font-size: 1.6rem;
   }
+}
+@media (max-width: 760px) {
   .hello {
     grid-template-columns: minmax(0, 1fr);
   }

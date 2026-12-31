@@ -235,7 +235,6 @@ html body .shelf .group h3 {
   height: 1.6rem;
   border-radius: 50%;
   background: url("../img/hub.svg") center / 100% no-repeat;
-  transition: translate 0.25s ease-out;
 }
 .tape::after {
   left: 7.45rem;
@@ -250,16 +249,22 @@ html body .shelf .group h3 {
   overflow: hidden;
   color: #14284b;
   white-space: nowrap;
-  transition: translate 0.25s ease-out;
 }
 .tape .by {
   bottom: 4.42rem;
   font-size: 0.8rem;
 }
-.tape:is(:hover, [aria-current])::before,
-.tape:is(:hover, [aria-current])::after,
-.tape:is(:hover, [aria-current]) :is(.name, .by) {
-  translate: 0 -0.6rem;
+/* Lift the tape as one piece, holes, label and all. */
+.tape {
+  transition: transform 0.25s ease-out;
+}
+li:hover > .tape,
+.tape[aria-current] {
+  transform: translateY(-0.6rem);
+}
+.row a.tape .art {
+  transform: none;
+  transition: none;
 }
 .tape.playing::before,
 .tape.playing::after {
@@ -301,10 +306,11 @@ html body .shelf .group h3 {
   height: 5.4rem;
   padding: 0 0.6rem;
   color: #ffffff;
-  transition: translate 0.25s ease-out;
+  transition: transform 0.25s ease-out;
 }
-.cartridge:is(:hover, [aria-current]) .name {
-  translate: 0 -0.6rem;
+.cartridge:hover .name,
+.cartridge[aria-current] .name {
+  transform: translateY(-0.6rem);
 }
 .cartridge .by {
   color: var(--quiet);
