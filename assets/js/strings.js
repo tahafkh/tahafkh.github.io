@@ -71,9 +71,10 @@
   // Where the gut frets are tied on a Persian neck, quarter tones included.
   const FRETS = [90, 135, 205, 295, 340, 410, 500, 590, 700, 790, 835, 905, 995, 1040, 1110, 1200, 1290, 1340, 1410, 1500, 1610, 1700];
   // On a phone the setar stands upright. "Along" is down the neck there, and "across" is sideways.
-  const upright = matchMedia("(max-width: 820px)");
-  // Where the bridge and the tail are on the drawings of the bowl, lying (setar-bowl.svg) and upright (setar-bowl-up.svg).
-  const BOWL = { lying: { bridge: 330 / 460, tail: 447 / 460 }, upright: { bridge: 148 / 240, tail: 230 / 240 } };
+  const upright = matchMedia("(max-width: 760px)");
+  // The bowl's bridge and tail, as fractions of its drawing (assets/img/setar-bowl.svg, and the same one upright).
+  const BRIDGE = 330 / 460;
+  const TAIL = 447 / 460;
 
   const strings = $$(".string", neck).map((el, i) => ({
     el,
@@ -89,24 +90,33 @@
     const outer = neck.getBoundingClientRect();
     const wood = plank.getBoundingClientRect();
     const up = upright.matches;
-    const at = up ? BOWL.upright : BOWL.lying;
     const bowl = parseFloat(getComputedStyle(neck, "::after")[up ? "height" : "width"]);
     const nut = up ? wood.top - outer.top : wood.left - outer.left;
     const end = up ? wood.bottom - outer.top : wood.right - outer.left;
     box = {
       up,
+      slim: up ? parseFloat(getComputedStyle(plank, "::before").width) : 0,
       w: outer.width,
       h: outer.height,
       nut,
       end,
       middle: up ? outer.width / 2 : (wood.top + wood.bottom) / 2 - outer.top,
-      bridge: end + bowl * at.bridge,
-      tail: end + bowl * at.tail,
+      bridge: end + bowl * BRIDGE,
+      tail: end + bowl * TAIL,
     };
     for (const s of strings) {
-      const r = s.el.getBoundingClientRect();
-      s.line = up ? (r.left + r.right) / 2 - outer.left : r.bottom - outer.top - 4;
-      for (const item of s.items) item.li.style.setProperty("--at", `${item.pos * (box.bridge - nut)}px`);
+      s.line = up ? box.middle + (s.i - 1.5) * box.slim * 0.23 : s.el.getBoundingClientRect().bottom - outer.top - 4;
+      for (const item of s.items) {
+        item.pos = along(item.cents);
+        item.note = item.cents;
+        item.li.style.setProperty("--at", `${item.pos * (box.bridge - nut)}px`);
+        if (!up) continue;
+        // Beside the neck, each word sounds the note at its own height.
+        const r = item.link.getBoundingClientRect();
+        item.pos = ((r.top + r.bottom) / 2 - 2 - outer.top - nut) / (box.bridge - nut);
+        item.note = -1200 * Math.log2(1 - item.pos);
+        item.edge = (s.i < 2 ? r.right + 5 : r.left - 5) - outer.left;
+      }
     }
     draw(performance.now());
   };
@@ -133,16 +143,16 @@
     const span = box.bridge - box.nut;
     const to = (step, along, across) => (box.up ? g[step](across, along) : g[step](along, across));
     // Lying down, a fret shows as a short tie across each string, so it never cuts through a word.
-    // Upright, the words sit on labels of their own and the frets can run right across.
-    g.strokeStyle = "#fff3d6";
-    g.lineWidth = 2;
+    // Upright, the words are beside the neck, and a fine line leads each one to its string.
+    g.strokeStyle = box.up ? "#d08f3d" : "#fff3d6";
+    g.lineWidth = box.up ? 1 : 2;
     g.beginPath();
     for (const c of FRETS) {
       const x = box.nut + along(c) * span;
       if (x > box.end - 6) break;
       if (box.up) {
-        to("moveTo", x, box.w * 0.07);
-        to("lineTo", x, box.w * 0.93);
+        to("moveTo", x, box.middle - box.slim / 2);
+        to("lineTo", x, box.middle + box.slim / 2);
         continue;
       }
       for (const s of strings) {
@@ -151,6 +161,25 @@
       }
     }
     g.stroke();
+    if (box.up) {
+      for (const s of strings) {
+        const rim = box.middle + ((s.i < 2 ? -1 : 1) * box.slim) / 2;
+        for (const item of s.items) {
+          const y = box.nut + item.pos * span;
+          for (const [from, to, colour] of [
+            [item.edge, rim, "#b0763a"],
+            [rim, s.line, "#8a4a20"],
+          ]) {
+            g.strokeStyle = colour;
+            g.lineWidth = 1.2;
+            g.beginPath();
+            g.moveTo(from, y);
+            g.lineTo(to, y);
+            g.stroke();
+          }
+        }
+      }
+    }
     for (const s of strings) {
       const live = s.pluck;
       const steps = live ? 160 : 1;
@@ -159,14 +188,14 @@
       g.beginPath();
       for (let k = 0; k <= steps; k++) {
         const f = k / steps;
-        to("lineTo", box.nut + f * span, s.line + (live ? sway(s, f, now) * 15 : 0));
+        to("lineTo", box.nut + f * span, s.line + (live ? sway(s, f, now) * (box.up ? 7 : 15) : 0));
       }
-      to("lineTo", box.tail, box.middle + (s.i - 1.5) * 7);
+      to("lineTo", box.tail, box.middle + (s.i - 1.5) * (box.up ? 3 : 7));
       g.stroke();
-      if (box.up) continue;
       for (const item of s.items) {
         g.beginPath();
-        g.arc(box.nut + item.pos * span, s.line, 4.5, 0, 7);
+        const spot = [box.nut + item.pos * span, s.line];
+        g.arc(...(box.up ? spot.reverse() : spot), box.up ? 3.5 : 4.5, 0, 7);
         g.fillStyle = "#fffaf0";
         g.fill();
         g.lineWidth = 1.5;
@@ -202,9 +231,9 @@
   for (const s of strings) {
     for (const item of s.items) {
       item.link.addEventListener("pointerenter", (e) => {
-        if (e.pointerType === "mouse") pluck(s, item.cents, item.pos, 0.6);
+        if (e.pointerType === "mouse") pluck(s, item.note, item.pos, 0.6);
       });
-      item.link.addEventListener("click", () => pluck(s, item.cents, item.pos));
+      item.link.addEventListener("click", () => pluck(s, item.note, item.pos));
     }
   }
 
@@ -278,9 +307,11 @@
     if (!played.length && !e.target.closest("a") && Math.hypot(e.clientX - x, e.clientY - y) < 10) {
       const here = spot(e);
       const s = strings.reduce((a, b) => (Math.abs(b.line - here.across) < Math.abs(a.line - here.across) ? b : a));
-      const cents = noteAt(here.along);
-      pluck(s, cents, along(cents));
-      played.push([s, cents, 1]);
+      if (Math.abs(s.line - here.across) < 40) {
+        const cents = noteAt(here.along);
+        pluck(s, cents, along(cents));
+        played.push([s, cents, 1]);
+      }
     }
     // Browsers allow sound only after a touch has ended, so the first strum is heard as the finger lifts.
     if (played.length && !soundOn && !chosen) {

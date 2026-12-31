@@ -77,7 +77,7 @@ The parser is deliberately strict: an unrecognised macro shape stops the run wit
 
 ## Versions
 
-Each big redesign has a tag: `site-v1` is the al-folio look, `site-v2` is the setar and the shelves. `site-v2.1` lets phones play the setar. To go back to one, without losing anything that came after:
+Each big redesign has a tag: `site-v1` is the al-folio look, `site-v2` is the setar and the shelves. `site-v2.1` lets phones play the setar. `site-v2.2` gives phones a slim one. To go back to one, without losing anything that came after:
 
 ```bash
 git restore --source=site-v1 --staged --worktree .
