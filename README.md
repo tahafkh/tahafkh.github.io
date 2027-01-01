@@ -48,6 +48,7 @@ That is all. It stands on the Playing shelf as a tape, it opens at `/sound/#song
 | `added`           | A date. The thing is then announced in the news                                 |
 | `links`           | `- [Name, "https://..."]`, one per line                                         |
 | `verse`           | Two half-lines of a Persian poem                                                |
+| `songs`           | For a mixtape: one `["Song", "Artist", "A line about it"]` per song             |
 | `src`             | A recording, played on the page                                                 |
 | `live`, `caption` | A moving piece from `assets/js/shelves.js` beside the text, and a line below it |
 
@@ -77,7 +78,7 @@ The parser is deliberately strict: an unrecognised macro shape stops the run wit
 
 ## Versions
 
-Each big redesign has a tag: `site-v1` is the al-folio look, `site-v2` is the setar and the shelves. `site-v2.1` lets phones play the setar. `site-v2.2` gives phones a slim one. To go back to one, without losing anything that came after:
+Each big redesign has a tag: `site-v1` is the al-folio look, `site-v2` is the setar and the shelves. `site-v2.1` lets phones play the setar. `site-v2.2` gives phones a slim one. `site-v2.3` adds the mixtapes. To go back to one, without losing anything that came after:
 
 ```bash
 git restore --source=site-v1 --staged --worktree .

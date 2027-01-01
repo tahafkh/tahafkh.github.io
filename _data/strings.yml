@@ -23,6 +23,7 @@
   shelves:
     - { id: playing, label: Playing, cents: 205, shape: tape, text: "Recorded by me." }
     - { id: listening, label: Listening, cents: 790, shape: tape }
+    - { id: mixtapes, label: Mixtapes, cents: 1290, shape: tape, text: "One idea, a few songs." }
 
 - id: story
   shelves:

@@ -14,8 +14,11 @@ nav_order: 5
   {% for string in site.data.strings %} {% for shelf in string.shelves %} {% capture folder %}_things/{{ string.id }}/{{ shelf.id }}/{% endcapture %}
   {% capture place %}{{ string.id | capitalize }}, {{ shelf.label }}{% endcapture %} {% if shelf.url %}
   <li><a href="{{ shelf.url | relative_url }}">{{ shelf.label }}</a> <span>{{ shelf.text }}</span></li>
-  {% endif %} {% assign things = site.things | where_exp: 'x', 'x.relative_path contains folder' %} {% for thing in things %}
-  <li data-more="{{ thing.content | append: ' ' | append: thing.group | append: ' ' | append: thing.year | strip_html | strip_newlines | escape }}">
+  {% endif %} {% assign things = site.things | where_exp: 'x', 'x.relative_path contains folder' %} {% for thing in things %} {% capture songs %}{%
+  for song in thing.songs %}{{ song | join: ' ' }} {% endfor %}{% endcapture %}
+  <li
+    data-more="{{ thing.content | append: ' ' | append: thing.group | append: ' ' | append: thing.year | append: ' ' | append: songs | strip_html | strip_newlines | escape }}"
+  >
     <a href="{{ thing.url | relative_url }}">{{ thing.title }}</a> {% if thing.fa %}<b lang="fa" dir="rtl">{{ thing.fa }}</b>{% endif %}
     <span>{% if thing.by %}{{ thing.by }}. {% endif %}{{ place }}</span>
   </li>

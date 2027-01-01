@@ -51,7 +51,19 @@
           <p class="links">{% for link in thing.links %}<a href="{{ link[1] }}">{{ link[0] }}</a> {% endfor %}</p>
           {% endif %}
         </div>
-        {% if thing.verse %}
+        {% if thing.songs %}
+        <ol class="songs">
+          {% for song in thing.songs %}
+          <li>
+            <a href="https://open.spotify.com/search/{{ song[1] | append: ' ' | append: song[0] | url_encode | replace: '+', '%20' }}"
+              >{{ song[0] }}</a
+            >
+            <span class="by">{{ song[1] }}</span>
+            <p>{{ song[2] }}</p>
+          </li>
+          {% endfor %}
+        </ol>
+        {% endif %} {% if thing.verse %}
         <p class="verse" lang="fa" dir="rtl">{% for half in thing.verse %}<span>{{ half }}</span> {% endfor %}</p>
         {% endif %} {% if thing.live or thing.src %}
         <figure class="live" data-live="{{ thing.live | default: 'recording' }}">
