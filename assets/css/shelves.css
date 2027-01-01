@@ -362,6 +362,26 @@ html body .shelf .words h3 {
   gap: 0 1.3rem;
 }
 
+.songs {
+  max-width: 32rem;
+  margin: 0.4rem 0 0;
+  padding: 0 0 0 1.6rem;
+}
+.songs li {
+  margin: 0 0 1.1rem;
+  padding-left: 0.4rem;
+}
+.songs li::marker {
+  font-family: var(--display);
+  color: var(--picked);
+}
+.songs .by {
+  margin-left: 0.5rem;
+}
+.songs p {
+  margin: 0.1rem 0 0;
+}
+
 .live {
   margin: 0;
   width: 100%;
